@@ -9,19 +9,10 @@
     />
 
     <div class="absolute inset-0 bg-bg-darker/40" />
-
     <div
-      class="relative z-10 container min-h-200 grid grid-cols-1 md:grid-cols-[1.2fr_0.8fr] lg:grid-cols-[0.9fr_1.1fr] items-center gap-6 lg:gap-10 py-20"
+        class="relative z-10 container min-h-200 grid grid-cols-1 lg:grid-cols-[0.9fr_1.1fr] items-center gap-6 lg:gap-10 py-20"
     >
-      <div class="flex flex-col items-center md:items-start gap-3 text-center md:text-left">
-        <!-- <h1
-          class="bg-gradient-to-r from-purple via-pink-400 to-fuchsia-900 bg-clip-text text-transparent text-4xl md:text-5xl font-bold font-orbitron lg:animate-typewriter animate-slideRight overflow-hidden lg:border-r-2 border-purple-light w-fit whitespace-normal md:whitespace-nowrap"
-        >
-          {{ text }}
-        </h1> -->
-        <!-- <h1
-          class="bg-gradient-to-r from-purple via-pink-400 to-fuchsia-900 bg-clip-text text-transparent text-4xl md:text-5xl font-bold font-orbitron animate-typewriter overflow-hidden border-r-2 border-purple-light w-fit whitespace-normal md:whitespace-nowrap"
-        > -->
+      <div class="flex flex-col items-center md:items-center gap-3 text-center md:text-center">
          <h1
           class="bg-gradient-to-r from-purple via-pink-400 to-fuchsia-900 bg-clip-text text-transparent text-4xl md:text-5xl font-bold font-orbitron animate-typewriter overflow-hidden whitespace-nowrap border-r-2 border-purple-light w-fit"
         >
@@ -39,7 +30,7 @@
         </button>
       </div>
 
-      <div class="flex justify-center md:justify-end">
+      <div class="flex justify-center md:justify-center">
         <img
           src="@/assets/gif.gif"
           alt=""
@@ -49,7 +40,7 @@
     </div>
     <ContactModal
       :is-open="modalOpen"
-      phone="5554999999999"
+      phone="51984981330"
       message="Olá! Vim pelo seu portfolio"
       @close="modalOpen = false"
     />
@@ -62,5 +53,4 @@ import ContactModal from './ContactSection.vue'
 
 const modalOpen = ref(false)
 const text = 'Brenda Andersen'
-const charCount = text.length
 </script>

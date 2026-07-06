@@ -33,41 +33,42 @@
         class="pb-12"
       >
         <swiper-slide v-for="project in projects" :key="project.id" class="h-auto">
-          <div
-            class="bg-bg-darker border border-emerald-500/20 rounded-xl overflow-hidden hover:border-green-400/50 transition-all duration-300 h-full flex flex-col min-h-[420px] hover:shadow-lg hover:shadow-green-500/5"
-          >
-            <img :src="project.image" :alt="project.title" class="w-full h-48 object-cover" />
+          <RouterLink :to="`/projects/${project.slug}`">
+            <div
+              class="bg-bg-darker border border-emerald-500/20 rounded-xl overflow-hidden hover:border-green-400/50 transition-all duration-300 h-full flex flex-col min-h-[420px] hover:shadow-lg hover:shadow-green-500/5"
+            >
+              <img :src="project.image" :alt="project.title" class="w-full h-48 object-cover" />
+              <div class="p-6 flex flex-col flex-grow">
+                <h3 class="text-xl font-bold text-white mb-2">{{ project.title }}</h3>
+                <p class="text-gray-400 text-sm mb-4 flex-grow">{{ project.description }}</p>
 
-            <div class="p-6 flex flex-col flex-grow">
-              <h3 class="text-xl font-bold text-white mb-2">{{ project.title }}</h3>
-              <p class="text-gray-400 text-sm mb-4 flex-grow">{{ project.description }}</p>
-
-              <div class="flex flex-wrap gap-2 mb-4">
-                <span
-                  v-for="tech in project.techs"
-                  :key="tech"
-                  class="text-xs bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 px-2 py-1 rounded"
-                >
-                  {{ tech }}
-                </span>
-              </div>
-
-              <RouterLink
+                <div class="flex flex-wrap gap-2 mb-4">
+                  <span
+                    v-for="tech in project.techs"
+                    :key="tech"
+                    class="text-xs bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 px-2 py-1 rounded"
+                  >
+                    {{ tech }}
+                  </span>
+                </div>
+                
+                <RouterLink
                 :to="`/projects/${project.slug}`"
-                class="text-emerald-400 hover:text-green-300 font-medium text-sm transition-colors mt-auto inline-flex items-center gap-1 group"
-              >
-                <span
-                  class="group-hover:animate-[flicker_1s_ease-in-out_infinite] hover:underline-offset-4 hover:underline"
+                  class="text-emerald-400 hover:text-green-300 font-medium text-sm transition-colors mt-auto inline-flex items-center gap-1 group"
                 >
-                  Ver detalhes
-                </span>
-                <font-awesome-icon
-                  icon="fa-solid fa-angles-right"
-                  class="group-hover:animate-[nudgeLeft_0.8s_ease-in-out_infinite] ms-2"
-                />
-              </RouterLink>
+                  <span
+                    class="group-hover:animate-[flicker_1s_ease-in-out_infinite] hover:underline-offset-4 hover:underline"
+                  >
+                    Ver detalhes
+                  </span>
+                  <font-awesome-icon
+                    icon="fa-solid fa-angles-right"
+                    class="group-hover:animate-[nudgeLeft_0.8s_ease-in-out_infinite] ms-2"
+                  />
+                </RouterLink>
+              </div>
             </div>
-          </div>
+          </RouterLink>
         </swiper-slide>
       </swiper>
     </div>

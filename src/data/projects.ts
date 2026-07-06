@@ -10,6 +10,7 @@ export type Project = {
   slug: string
   title: string
   description: string
+  secondDescription?: string
   image: string
   images?: string[]
   techs: string[]
@@ -44,6 +45,7 @@ export const projects: Project[] = [
     title: 'Bot de Automação',
     description:
       'Sistema inteligente de bots focado em extração de dados do sistema. Sendo possível comunicar-se com ele através do WhatsApp.',
+      secondDescription:' A integração foi feita através do Twilio, validando casos de uso do sistema e regras de usuário. Dependendo da opção escolhida e regra do usuário, a consulta é feita no banco e enviada para a integração com o Gemini. Após processamento da API, o retorno é dado para o usuário.',
     image: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200',
     techs: ['Laravel', 'API WhatsApp'],
     link: '#',
