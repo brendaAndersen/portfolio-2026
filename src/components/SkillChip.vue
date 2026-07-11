@@ -1,8 +1,10 @@
 <template>
-  <div class="skill-chip">
-    <span class="dot" :style="{ background: skill.color }" />
-    {{ skill.name }}
-  </div>
+  <RouterLink :to="`/skills/${skill.name}`">
+    <div class="skill-chip">
+      <span class="dot" :style="{ background: skill.color }" />
+      {{ skill.name }}
+    </div>
+  </RouterLink>
 </template>
 
 <script setup lang="ts">

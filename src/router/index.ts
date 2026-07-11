@@ -2,6 +2,8 @@ import './../assets/main.css'
 import { createRouter, createWebHistory } from 'vue-router'
 import Earth from '@/views/Earth.vue'
 import ProjectDetail from '@/views/ProjectDetail.vue'
+import SkillDetail from '@/views/SkillDetail.vue'
+import NotFound from '@/views/NotFound.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,6 +26,13 @@ const router = createRouter({
     {
       path: '/projects/:slug',
       component: ProjectDetail,
+    },
+    {
+      path: '/skills/:name',
+      component: SkillDetail,
+    },{
+      path: '/:pathMatch(.*)*',
+      component: NotFound,
     },
   ],
 })

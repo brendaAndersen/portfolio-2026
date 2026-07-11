@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getProjectBySlug } from '@/data/projects'
+import InteractiveGrid from '@/components/InteractiveGrid.vue'
 
 const route = useRoute()
 const project = computed(() => getProjectBySlug(String(route.params.slug)))
@@ -57,15 +58,15 @@ function nextImage() {
 </script>
 
 <template>
-  <main class="min-h-screen bg-bg-darker pt-28 text-white">
-    <section v-if="project" class="container pb-20">
+   <main class="relative min-h-screen overflow-hidden bg-bg-darker pt-28 text-white">
+    <InteractiveGrid class="absolute inset-0 z-0" />
+    <section v-if="project"  class="relative z-10 mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
       <RouterLink
         to="/#projects"
         class="mb-8 inline-flex items-center gap-2 text-sm font-medium text-purple-light/60 transition-all duration-300 hover:text-purple-light hover:gap-3"
       >
         <span class="text-base">←</span> ~/projects
       </RouterLink>
-
       <div
         class="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]"
       >
@@ -78,13 +79,12 @@ function nextImage() {
           </div>
 
           <h1
-            class="text-4xl font-bold font-orbitron md:text-5xl bg-gradient-to-r from-white via-purple-light to-pink bg-clip-text text-transparent"
+            class="text-4xl font-bold font-orbitron md:text-5xl bg-gradient-to-r from-white via-purple-light to-pink bg-clip-text"
           >
             {{ project.title }}
           </h1>
-
           <p
-            class="mt-5 max-w-2xl text-base leading-7 text-slate-400 md:text-lg border-l-2 border-purple-light/30 pl-4"
+            class="mt-5 max-w-2xl border-l-2 border-solid border-purple-light/30 pl-4 text-base leading-7 text-slate-400 md:text-lg"
           >
             {{ project.description }}
           </p>
