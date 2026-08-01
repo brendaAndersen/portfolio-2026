@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import ProjectsSection from './../components/sections/ProjectsSection.vue'
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getProjectBySlug } from '@/data/projects'
 import InteractiveGrid from '@/components/InteractiveGrid.vue'
+import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card'
 
 const route = useRoute()
 const project = computed(() => getProjectBySlug(String(route.params.slug)))
@@ -58,9 +60,12 @@ function nextImage() {
 </script>
 
 <template>
-   <main class="relative min-h-screen overflow-hidden bg-bg-darker pt-28 text-white">
+  <main class="relative min-h-screen overflow-hidden bg-bg-darker pt-28 text-white">
     <InteractiveGrid class="absolute inset-0 z-0" />
-    <section v-if="project"  class="relative z-10 mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+    <section
+      v-if="project"
+      class="relative z-10 mx-auto w-full max-w-7xl px-4 pb-20 sm:px-6 lg:px-8"
+    >
       <RouterLink
         to="/#projects"
         class="mb-8 inline-flex items-center gap-2 text-sm font-medium text-purple-light/60 transition-all duration-300 hover:text-purple-light hover:gap-3"
@@ -79,7 +84,7 @@ function nextImage() {
           </div>
 
           <h1
-            class="text-4xl font-bold font-orbitron md:text-5xl bg-gradient-to-r from-white via-purple-light to-pink bg-clip-text"
+            class="text-4xl font-bold font-orbitron md:text-5xl bg-linear-to-r from-white via-purple-light to-pink bg-clip-text"
           >
             {{ project.title }}
           </h1>
@@ -91,14 +96,27 @@ function nextImage() {
           <div class="py-5">
             <p>{{ project?.secondDescription }}</p>
           </div>
+
           <div class="mt-6 flex flex-wrap gap-2">
-            <span
-              v-for="tech in project.techs"
-              :key="tech"
-              class="rounded border border-purple-light/20 bg-purple/10 px-3 py-1 text-xs font-medium text-purple-light font-mono transition-all duration-200 hover:border-purple-light/60 hover:bg-purple/20"
-            >
-              {{ tech }}
-            </span>
+            <HoverCard v-for="tech in project?.techs" :key="tech.name" :open-delay="200">
+              <HoverCardTrigger as-child>
+                <RouterLink
+                  :to="`/skills/${tech.name.toLowerCase().replace(/\s+/g, '-')}`"
+                  class="rounded border border-purple-light/20 bg-purple/10 px-3 py-1 text-xs font-medium text-purple-light font-mono transition-all duration-200 hover:border-purple-light/60 hover:bg-purple/20 cursor-pointer block"
+                >
+                  {{ tech.name }}
+                </RouterLink>
+              </HoverCardTrigger>
+
+              <HoverCardContent class="w-64 bg-bg-secondary border-purple-light/20 text-foreground">
+                <div class="space-y-1">
+                  <h4 class="text-sm font-semibold text-purple-light font-mono">{{ tech.name }}</h4>
+                  <p class="text-xs text-muted-foreground">
+                    {{ tech.description }}
+                  </p>
+                </div>
+              </HoverCardContent>
+            </HoverCard>
           </div>
 
           <a
@@ -109,7 +127,7 @@ function nextImage() {
             class="group relative mt-8 inline-flex items-center gap-2 overflow-hidden rounded-lg border border-purple-light/40 bg-purple/20 px-6 py-3 text-sm font-semibold text-purple-light font-mono transition-all duration-300 hover:border-purple-light hover:text-white hover:shadow-[0_0_25px_rgba(125,72,201,0.4)]"
           >
             <span
-              class="absolute inset-0 bg-gradient-to-r from-transparent via-purple/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"
+              class="absolute inset-0 bg-linear-to-r from-transparent via-purple/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"
             />
             <span class="relative z-10 flex items-center gap-2">
               <span class="animate-pulse">▸</span> ACESSAR PROJETO
@@ -120,7 +138,7 @@ function nextImage() {
         <div class="flex flex-col gap-3">
           <div class="group relative cursor-zoom-in" @click="openLightbox">
             <div
-              class="absolute -inset-0.5 rounded-xl bg-gradient-to-r from-purple via-pink to-purple-light opacity-30 blur-sm transition-opacity duration-500 group-hover:opacity-60 animate-borderFlow"
+              class="absolute -inset-0.5 rounded-xl bg-linear-to-r from-purple via-pink to-purple-light opacity-30 blur-sm transition-opacity duration-500 group-hover:opacity-60 animate-borderFlow"
             />
 
             <div class="absolute inset-0 z-10 rounded-xl overflow-hidden pointer-events-none">
@@ -159,7 +177,7 @@ function nextImage() {
             <button
               v-for="(img, i) in allImages"
               :key="i"
-              class="relative flex-shrink-0 w-16 h-12 rounded-md overflow-hidden border-2 transition-all duration-200 cursor-pointer"
+              class="relative shrink-0 w-16 h-12 rounded-md overflow-hidden border-2 transition-all duration-200 cursor-pointer"
               :class="
                 currentImage === img
                   ? 'border-purple-light shadow-[0_0_10px_rgba(125,72,201,0.5)]'
@@ -238,6 +256,11 @@ function nextImage() {
         </div>
       </Transition>
     </Teleport>
+    <ProjectsSection
+      title="Mais Projetos"
+      background="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Fi.pinimg.com%2Foriginals%2F99%2F8e%2F05%2F998e055aba57c24138220937cc5166ab.gif&f=1&nofb=1&ipt=2a0aefd5169cba5b918b5e6e09febff32a1c2dc7acbbde68337b2efcf34d5c45"
+      color="violet"
+    />
   </main>
 </template>
 

@@ -5,16 +5,14 @@
     class="relative py-10 bg-bg-darker text-white overflow-hidden"
   >
     <img
-      src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200"
+      :src="background"
       alt="Fundo Binário"
       class="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
     />
     <div class="container mx-auto px-6">
       <div class="text-center mb-12">
-        <h2
-          class="text-3xl font-bold bg-gradient-to-r from-emerald-400 via-eerald-950 to-green-400 bg-clip-text text-transparent"
-        >
-          Meus Projetos
+        <h2 class="text-3xl font-bold bg-clip-text text-transparent accent-gradient">
+          {{ title }}
         </h2>
         <p class="text-gray-400 mt-2">Arraste para o lado para ver mais</p>
       </div>
@@ -35,26 +33,25 @@
         <swiper-slide v-for="project in projects" :key="project.id" class="h-auto">
           <RouterLink :to="`/projects/${project.slug}`">
             <div
-              class="bg-bg-darker border border-emerald-500/20 rounded-xl overflow-hidden hover:border-green-400/50 transition-all duration-300 h-full flex flex-col min-h-[420px] hover:shadow-lg hover:shadow-green-500/5"
+              class="bg-bg-darker rounded-xl overflow-hidden hover:border-green-400/50 transition-all duration-300 h-full flex flex-col min-h-105 hover:shadow-lg hover:shadow-green-500/5 accent-border"
             >
               <img :src="project.image" :alt="project.title" class="w-full h-48 object-cover" />
-              <div class="p-6 flex flex-col flex-grow">
+              <div class="p-6 flex flex-col grow">
                 <h3 class="text-xl font-bold text-white mb-2">{{ project.title }}</h3>
-                <p class="text-gray-400 text-sm mb-4 flex-grow">{{ project.description }}</p>
+                <p class="text-gray-400 text-sm mb-4 grow">{{ project.description }}</p>
 
                 <div class="flex flex-wrap gap-2 mb-4">
                   <span
                     v-for="tech in project.techs"
-                    :key="tech"
-                    class="text-xs bg-emerald-950/60 text-emerald-400 border border-emerald-500/30 px-2 py-1 rounded"
+                    :key="tech.name"
+                    class="text-xs px-2 py-1 rounded accent-tag"
                   >
-                    {{ tech }}
+                    {{ tech.name }}
                   </span>
                 </div>
-                
-                <RouterLink
-                :to="`/projects/${project.slug}`"
-                  class="text-emerald-400 hover:text-green-300 font-medium text-sm transition-colors mt-auto inline-flex items-center gap-1 group"
+
+                <span
+                  class="hover:text-green-300 font-medium text-sm transition-colors mt-auto inline-flex items-center gap-1 group accent-text"
                 >
                   <span
                     class="group-hover:animate-[flicker_1s_ease-in-out_infinite] hover:underline-offset-4 hover:underline"
@@ -65,7 +62,7 @@
                     icon="fa-solid fa-angles-right"
                     class="group-hover:animate-[nudgeLeft_0.8s_ease-in-out_infinite] ms-2"
                   />
-                </RouterLink>
+                </span>
               </div>
             </div>
           </RouterLink>
@@ -80,11 +77,28 @@ import { RouterLink } from 'vue-router'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay, Pagination } from 'swiper/modules'
 import { projects } from '@/data/projects'
+import { computed } from 'vue'
 
 import 'swiper/css'
 import 'swiper/css/pagination'
 
 const modules = [Autoplay, Pagination]
+
+const props = defineProps<{
+  title?: string
+  background?: string
+  color?: string
+  secondColor?: string
+}>()
+
+const title = computed(() => props.title ?? 'Meus Projetos')
+const color = computed(() => props.color ?? '#10b981')
+const secondColor = computed(() => props.color ?? '#34d399')
+const thirdColor = props.color ? '#1b0e42' : '#34d399'
+
+const background = computed(
+  () => props.background ?? 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1200',
+)
 
 const vScrollAnimate = {
   mounted: (el: HTMLElement) => {
@@ -111,16 +125,34 @@ const vScrollAnimate = {
 </script>
 
 <style>
+.accent-gradient {
+  background-image: linear-gradient(to right, v-bind(color), v-bind(thirdColor));
+}
+
+.accent-border {
+  border: 1px solid color-mix(in srgb, v-bind(color) 20%, transparent);
+}
+
+.accent-tag {
+  background-color: color-mix(in srgb, v-bind(thirdColor) 60%, transparent);
+  color: v-bind(secondColor);
+  border: 1px solid color-mix(in srgb, v-bind(color) 30%, transparent);
+}
+
+.accent-text {
+  color: v-bind(color);
+}
+
 .swiper-pagination-bullet {
-  background: #10b981 !important; /* emerald-500 */
+  background: v-bind(color) !important;
   opacity: 0.3;
 }
 .swiper-pagination-bullet-active {
-  background: #34d399 !important; /* emerald-400 */
+  background: v-bind(secondColor) !important;
   opacity: 1;
   width: 20px !important;
   border-radius: 4px !important;
   transition: all 0.3s ease;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.5); /* Efeito glow sutil na bolinha ativa */
+  box-shadow: 0 0 8px color-mix(in srgb, v-bind(secondColor) 50%, transparent);
 }
 </style>

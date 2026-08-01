@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import SkillsBelt from './../SkillsBelt.vue'
-import { Autoplay, Pagination } from 'swiper/modules'
-
-const modules = [Autoplay, Pagination]
 
 const vScrollAnimate = {
   mounted: (el: HTMLElement) => {

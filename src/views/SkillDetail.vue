@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import ConfigEar from '@/components/ConfigEar.vue'
+import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { getSkillsByName, renderDescription } from '@/data/skills'
 import InteractiveGrid from '@/components/InteractiveGrid.vue'
@@ -7,6 +8,8 @@ import InteractiveGrid from '@/components/InteractiveGrid.vue'
 const route = useRoute()
 const skill = computed(() => getSkillsByName(String(route.params.name)))
 const descriptionHtml = computed(() => (skill.value ? renderDescription(skill.value) : ''))
+
+const hasConfigFiles = computed(() => skill.value?.commands?.some((cmd) => cmd.configFile) ?? false)
 </script>
 
 <template>
@@ -20,7 +23,9 @@ const descriptionHtml = computed(() => (skill.value ? renderDescription(skill.va
         <span class="text-base">←</span> ~/skills
       </RouterLink>
 
-      <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]">
+      <div
+        class="grid grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.95fr)]"
+      >
         <div>
           <a
             :href="skill.link"
@@ -42,21 +47,30 @@ const descriptionHtml = computed(() => (skill.value ? renderDescription(skill.va
 
           <div
             v-if="skill.commands?.length"
-            class="mt-8 overflow-hidden rounded-xl border border-purple-light/20 bg-[#0b1020] shadow-[0_0_35px_rgba(125,72,201,0.15)]"
+            class="mt-8 overflow-hidden rounded-t-xl border border-purple-light/20 bg-[#0b1020] shadow-[0_0_35px_rgba(125,72,201,0.15)] relative z-20"
+            :class="hasConfigFiles ? 'rounded-b-none' : 'rounded-b-xl'"
           >
             <div class="flex items-center gap-2 border-b border-white/10 bg-black/40 px-4 py-3">
               <span class="h-2.5 w-2.5 rounded-full bg-red-500"></span>
               <span class="h-2.5 w-2.5 rounded-full bg-yellow-500"></span>
               <span class="h-2.5 w-2.5 rounded-full bg-green-500"></span>
             </div>
+
             <div class="space-y-4 p-4 font-mono text-sm text-slate-300">
-              <div v-for="(cmd, index) in skill.commands" :key="`${cmd.command}-${index}`" class="space-y-1">
+              <div
+                v-for="(cmd, index) in skill.commands"
+                :key="`${cmd.command}-${index}`"
+                class="space-y-1"
+              >
                 <div class="flex items-start gap-2">
                   <span class="text-purple-light">$</span>
                   <span class="break-all">{{ cmd.command }}</span>
                 </div>
                 <div v-if="cmd.comment?.length" class="ml-4 space-y-1">
-                  <div v-for="(line, lineIndex) in cmd.comment" :key="`${cmd.command}-${lineIndex}`">
+                  <div
+                    v-for="(line, lineIndex) in cmd.comment"
+                    :key="`${cmd.command}-${lineIndex}`"
+                  >
                     <span class="text-emerald-400">{{ line }}</span>
                   </div>
                 </div>
@@ -64,6 +78,15 @@ const descriptionHtml = computed(() => (skill.value ? renderDescription(skill.va
             </div>
           </div>
         </div>
+      </div>
+      <div v-if="hasConfigFiles" class="-mt-[1px] flex flex-wrap gap-2 items-start">
+        <template v-for="(cmd, index) in skill.commands" :key="`ear-${index}`">
+          <ConfigEar
+            v-if="cmd.configFile"
+            :label="cmd.configFile?.label"
+            :content="cmd.configFile?.content"
+          />
+        </template>
       </div>
     </section>
 

@@ -4,9 +4,15 @@ export interface SkillLink {
   external?: boolean
 }
 
+export interface ConfigFile {
+  label?: string
+  content?: string
+}
+
 export interface SkillCommand {
   command: string
   comment?: string[]
+  configFile?: ConfigFile
 }
 
 export interface Skill {
@@ -75,8 +81,7 @@ export const skills: Skill[] = [
   {
     id: 3,
     name: 'Vue.js',
-    description:
-      'É um Framework JavaScript',
+    description: 'É um Framework JavaScript',
     link: 'https://br.vuejs.org/index.html',
     descriptionLinks: [
       { word: 'SPA', url: 'https://www.iugu.com/blog/single-page-applications' },
@@ -100,6 +105,45 @@ export const skills: Skill[] = [
       {
         command: 'npm run dev',
         comment: ['Inicia o servidor de desenvolvimento ultra-rápido do Vite'],
+      },
+    ],
+  },
+  {
+    id: 4,
+    name: 'Tailwind',
+    description:
+      'Um framework CSS focado em utilitários que é composto por diversas classes. Uso com o Vite:',
+    link: 'https://tailwindcss.com',
+    descriptionLinks: [{ word: 'CSS', url: 'https://developer.mozilla.org/pt-BR/docs/Web/CSS' }],
+    commands: [
+      {
+        command: 'npm create vite@latest my-project',
+      },
+      {
+        command: 'cd my-project',
+      },
+      {
+        command: 'npm install tailwindcss @tailwindcss/vite',
+      },
+      {
+        command: 'npm run dev',
+        comment: ['(após configurar o vite.config.ts)'],
+        configFile: {
+          label: 'vite.config.ts',
+          content: `  import path from 'node:path'
+  import { defineConfig } from 'vite'
+  import tailwindcss from '@tailwindcss/vite'
+  import vue from '@vitejs/plugin-vue'
+  
+  export default defineConfig({
+    plugins: [vue(), tailwindcss()],
+    resolve: {
+      alias: {
+        '@': path.resolve(__dirname, './src'),
+      },
+    },
+  })`,
+        },
       },
     ],
   },
