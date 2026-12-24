@@ -37,19 +37,6 @@
           segurança da informação, inteligência artificial e astrofísica.
         </p>
 
-        <ul
-          class="flex flex-wrap justify-center md:justify-start gap-2 animate-slideRight"
-          aria-label="Tecnologias"
-        >
-          <li
-            v-for="tech in techs"
-            :key="tech"
-            class="rounded-md border border-purple-light/30 bg-purple/15 px-3 py-1 font-mono text-xs text-purple-light backdrop-blur-sm"
-          >
-            {{ tech }}
-          </li>
-        </ul>
-
         <div class="mt-2 flex flex-wrap justify-center md:justify-start gap-3 animate-slideRight">
           <button
             @click="modalOpen = true"
@@ -88,7 +75,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import ContactModal from './ContactSection.vue'
-const techs = ['']
 const modalOpen = ref(false)
 const text = 'Brenda Andersen'
 </script>
