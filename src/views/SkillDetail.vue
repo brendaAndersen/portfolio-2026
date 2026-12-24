@@ -41,7 +41,7 @@ const hasConfigFiles = computed(() => skill.value?.commands?.some((cmd) => cmd.c
           </a>
 
           <p
-            class="mt-5 max-w-2xl text-base leading-7 text-slate-400 md:text-lg border-l-2 border-purple-light/30 pl-4"
+            class="mt-5 max-w-2xl text-base leading-7 text-slate-400 md:text-lg border-l-2 border-purple-light/30 pl-4 text-justify"
             v-html="descriptionHtml"
           />
 

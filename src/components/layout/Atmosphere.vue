@@ -3,16 +3,22 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import ContactModal from './../../components/sections/ContactSection.vue'
 
+type NavLink =
+  | { label: string; to: string; type: 'route' }
+  | { label: string; href: string; type: 'hash' }
+
 const isScrolled = ref(false)
 const isMenuOpen = ref(false)
+const modalOpen = ref(false)
 const router = useRouter()
 
-const links = [
-  { label: 'Início', href: '#hero' },
-  // { label: 'Sobre', href: '#about' },
-  { label: 'Projetos', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Game', href: '#game' },
+const links: NavLink[] = [
+  { label: 'Início', href: '#hero', type: 'hash' },
+  // { label: 'Sobre', href: '#about', type: 'hash' },
+  { label: 'Projetos', href: '#projects', type: 'hash' },
+  { label: 'Skills', href: '#skills', type: 'hash' },
+  { label: 'Game', href: '#game', type: 'hash' },
+  { label: 'System.log', to: '/var/log', type: 'route' },
 ]
 
 function onScroll() {
@@ -62,12 +68,17 @@ const scrollToPosition = (targetPosition: number) => {
   requestAnimationFrame(animateScroll)
 }
 
-const scrollTo = (selector: string) => {
-  const element = document.querySelector(selector) as HTMLElement | null
+const handleNavClick = (link: NavLink) => {
+  isMenuOpen.value = false
+
+  if (link.type === 'route') {
+    router.push(link.to)
+    return
+  }
+
+  const element = document.querySelector(link.href) as HTMLElement | null
 
   if (element) {
-    isMenuOpen.value = false
-
     const elementPosition = element.getBoundingClientRect().top + window.scrollY
     const offsetPosition = elementPosition - getScrollOffset()
 
@@ -75,12 +86,15 @@ const scrollTo = (selector: string) => {
     return
   }
 
-  isMenuOpen.value = false
-  router.push({ path: '/', hash: selector })
+  router.push({ path: '/', hash: link.href })
 }
 
-const modalOpen = ref(false)
+const openContactModal = () => {
+  isMenuOpen.value = false
+  modalOpen.value = true
+}
 </script>
+
 <template>
   <header
     :class="[
@@ -91,38 +105,50 @@ const modalOpen = ref(false)
     ]"
   >
     <div class="container mx-auto flex items-center justify-between h-14 w-full">
-      <a
-        href="#hero"
+      <RouterLink
+        to="/"
         class="flex items-center gap-2 no-underline text-white"
-        @click.prevent="scrollTo('#hero')"
+        @click="handleNavClick({ label: 'Início', href: '#hero', type: 'hash' })"
       >
         <span class="text-purple-dark text-lg animate-spin" style="animation-duration: 8s">✦</span>
         <span class="text-sm font-medium text-white tracking-wide">
           <span>dev. </span><span class="text-purple-light font-bold">shell</span>
         </span>
-      </a>
+      </RouterLink>
 
       <nav class="hidden sm:flex items-center gap-1">
-        <a
-          v-for="link in links"
-          :key="link.href"
-          :href="link.href"
-          class="text-xs text-slate-400 px-3 py-2 rounded-md hover:text-white hover:bg-purple-light/10 transition-all duration-200 hover:underline hover:decoration-dotted decoration-purple-900 hover:underline-offset-4"
-          @click.prevent="scrollTo(link.href)"
-        >
-          {{ link.label }}
-        </a>
-        <!-- href="#contact" -->
-        <!-- @click.prevent="scrollTo('#contact')" -->
-        <a
-          @click="modalOpen = true"
-          class="text-xs cursor-pointer text-white bg-purple-dark hover:bg-transparent hover:text-purple-light hover:text-bold hover:animate-neonPulse px-4 py-2 rounded-md ml-2 border border-purple/50 transition-all duration-200"
+        <template v-for="link in links" :key="link.type === 'route' ? link.to : link.href">
+          <RouterLink
+            v-if="link.type === 'route'"
+            :to="link.to"
+            class="text-xs text-slate-400 px-3 py-2 rounded-md hover:text-white hover:bg-purple-light/10 transition-all duration-200 hover:underline hover:decoration-dotted decoration-purple-900 hover:underline-offset-4"
+            active-class="text-white bg-purple-light/15"
+            @click="isMenuOpen = false"
+          >
+            {{ link.label }}
+          </RouterLink>
+
+          <a
+            v-else
+            :href="link.href"
+            class="text-xs text-slate-400 px-3 py-2 rounded-md hover:text-white hover:bg-purple-light/10 transition-all duration-200 hover:underline hover:decoration-dotted decoration-purple-900 hover:underline-offset-4"
+            @click.prevent="handleNavClick(link)"
+          >
+            {{ link.label }}
+          </a>
+        </template>
+
+        <button
+          type="button"
+          class="text-xs cursor-pointer text-white bg-purple-dark hover:bg-transparent hover:text-purple-light font-semibold hover:animate-neonPulse px-4 py-2 rounded-md ml-2 border border-purple/50 transition-all duration-200"
+          @click="openContactModal"
         >
           Contato
-        </a>
+        </button>
       </nav>
 
       <button
+        type="button"
         class="flex sm:hidden flex-col gap-1 p-1 cursor-pointer bg-transparent border-none"
         aria-label="Abrir menu"
         @click="isMenuOpen = !isMenuOpen"
@@ -146,19 +172,39 @@ const modalOpen = ref(false)
   <Transition name="slide">
     <div
       v-if="isMenuOpen"
-      class="fixed top-20 left-4 right-4 z-40 bg-bg-dark/95 backdrop-blur-md rounded-2xl border border-purple-light/20 flex flex-col p-4 gap-1 md:hidden shadow-2xl shadow-black"
+      class="fixed top-20 left-4 right-4 z-40 bg-bg-dark/95 backdrop-blur-md rounded-2xl border border-purple-light/20 flex flex-col p-4 gap-1 sm:hidden shadow-2xl shadow-black"
     >
-      <a
-        v-for="link in links"
-        :key="link.href"
-        :href="link.href"
-        class="text-sm text-slate-400 py-3 border-b border-blue/10 hover:text-purple-light transition-colors"
-        @click.prevent="scrollTo(link.href)"
+      <template v-for="link in links" :key="link.type === 'route' ? link.to : link.href">
+        <RouterLink
+          v-if="link.type === 'route'"
+          :to="link.to"
+          class="text-sm text-slate-400 py-3 border-b border-blue/10 hover:text-purple-light transition-colors"
+          active-class="text-purple-light"
+          @click="isMenuOpen = false"
+        >
+          {{ link.label }}
+        </RouterLink>
+
+        <a
+          v-else
+          :href="link.href"
+          class="text-sm text-slate-400 py-3 border-b border-blue/10 hover:text-purple-light transition-colors"
+          @click.prevent="handleNavClick(link)"
+        >
+          {{ link.label }}
+        </a>
+      </template>
+
+      <button
+        type="button"
+        class="mt-2 w-full text-sm cursor-pointer text-white bg-purple-dark hover:bg-purple/40 px-4 py-3 rounded-lg border border-purple/50 transition-all duration-200"
+        @click="openContactModal"
       >
-        {{ link.label }}
-      </a>
+        Contato
+      </button>
     </div>
   </Transition>
+
   <ContactModal
     :is-open="modalOpen"
     phone="5554999999999"

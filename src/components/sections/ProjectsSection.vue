@@ -2,72 +2,93 @@
   <section
     v-scroll-animate
     id="projects"
-    class="relative py-10 bg-bg-darker text-white overflow-hidden"
+    class="relative py-12 sm:py-16 bg-bg-darker text-white overflow-hidden"
   >
     <img
       :src="background"
-      alt="Fundo Binário"
+      alt=""
+      aria-hidden="true"
       class="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none"
     />
-    <div class="container mx-auto px-6">
-      <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold bg-clip-text text-transparent accent-gradient">
+
+    <div class="container mx-auto px-4 sm:px-6">
+      <div class="text-center mb-8 sm:mb-12">
+        <h2 class="text-2xl sm:text-3xl font-bold bg-clip-text text-transparent accent-gradient">
           {{ title }}
         </h2>
-        <p class="text-gray-400 mt-2">Arraste para o lado para ver mais</p>
+        <p class="text-gray-400 text-sm sm:text-base mt-2">Arraste para o lado para ver mais</p>
       </div>
 
       <swiper
-        :modules="modules"
-        :slides-per-view="1"
-        :space-between="24"
-        :loop="true"
-        :autoplay="{ delay: 4000, disableOnInteraction: false }"
-        :pagination="{ clickable: true }"
-        :breakpoints="{
-          '640': { slidesPerView: 2 },
-          '1024': { slidesPerView: 3 },
-        }"
-        class="pb-12"
-      >
-        <swiper-slide v-for="project in projects" :key="project.id" class="h-auto">
-          <RouterLink :to="`/projects/${project.slug}`">
-            <div
-              class="bg-bg-darker rounded-xl overflow-hidden hover:border-green-400/50 transition-all duration-300 h-full flex flex-col min-h-105 hover:shadow-lg hover:shadow-green-500/5 accent-border"
-            >
-              <img :src="project.image" :alt="project.title" class="w-full h-48 object-cover" />
-              <div class="p-6 flex flex-col grow">
-                <h3 class="text-xl font-bold text-white mb-2">{{ project.title }}</h3>
-                <p class="text-gray-400 text-sm mb-4 grow">{{ project.description }}</p>
+      :modules="modules"
+      :slides-per-view="1"
+      :space-between="16"
+      :loop="projects.length > 3"
+      :autoplay="{ delay: 4000, disableOnInteraction: false }"
+      :pagination="{ clickable: true }"
+      :breakpoints="{
+        '640': { slidesPerView: 2, spaceBetween: 20 },
+        '1024': { slidesPerView: 3, spaceBetween: 24 },
+      }"
+      class="projects-swiper pb-16"
+    >
+      <swiper-slide v-for="project in projects" :key="project.id" class="h-auto">
+        <RouterLink
+          :to="`/projects/${project.slug}`"
+          class="block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-light"
+        >
+          <div
+            class="bg-bg-darker rounded-xl overflow-hidden hover:border-green-400/50 transition-all duration-300 h-full flex flex-col hover:shadow-lg hover:shadow-green-500/5 accent-border"
+          >
+            <img
+              :src="project.image"
+              :alt="project.title"
+              class="w-full aspect-16/10 object-cover shrink-0"
+            />
 
-                <div class="flex flex-wrap gap-2 mb-4">
-                  <span
-                    v-for="tech in project.techs"
-                    :key="tech.name"
-                    class="text-xs px-2 py-1 rounded accent-tag"
-                  >
-                    {{ tech.name }}
-                  </span>
-                </div>
+            <div class="p-5 sm:p-6 flex flex-col grow">
+              <h3 class="text-lg sm:text-xl font-bold text-white mb-2 line-clamp-1">
+                {{ project.title }}
+              </h3>
 
+              <p class="text-gray-400 text-sm mb-4 line-clamp-3 min-h-[4.125rem]">
+                {{ project.description }}
+              </p>
+
+              <div class="flex flex-wrap content-start gap-2 mb-4 h-14 overflow-hidden">
                 <span
-                  class="hover:text-green-300 font-medium text-sm transition-colors mt-auto inline-flex items-center gap-1 group accent-text"
+                  v-for="tech in project.techs.slice(0, 4)"
+                  :key="tech.name"
+                  class="text-xs px-2 py-1 rounded accent-tag"
                 >
-                  <span
-                    class="group-hover:animate-[flicker_1s_ease-in-out_infinite] hover:underline-offset-4 hover:underline"
-                  >
-                    Ver detalhes
-                  </span>
-                  <font-awesome-icon
-                    icon="fa-solid fa-angles-right"
-                    class="group-hover:animate-[nudgeLeft_0.8s_ease-in-out_infinite] ms-2"
-                  />
+                  {{ tech.name }}
+                </span>
+                <span
+                  v-if="project.techs.length > 4"
+                  class="text-xs px-2 py-1 rounded text-gray-400 border border-white/10"
+                >
+                  +{{ project.techs.length - 4 }}
                 </span>
               </div>
+
+              <span
+                class="hover:text-green-300 font-medium text-sm transition-colors mt-auto mb-4 inline-flex items-center gap-1 group accent-text"
+              >
+                <span
+                  class="group-hover:animate-[flicker_1s_ease-in-out_infinite] hover:underline-offset-4 hover:underline"
+                >
+                  Ver detalhes
+                </span>
+                <font-awesome-icon
+                  icon="fa-solid fa-angles-right"
+                  class="group-hover:animate-[nudgeLeft_0.8s_ease-in-out_infinite] ms-2"
+                />
+              </span>
             </div>
-          </RouterLink>
-        </swiper-slide>
-      </swiper>
+          </div>
+        </RouterLink>
+      </swiper-slide>
+    </swiper>
     </div>
   </section>
 </template>
@@ -125,6 +146,13 @@ const vScrollAnimate = {
 </script>
 
 <style>
+.projects-swiper {
+  --swiper-pagination-bottom: 0.25rem;
+}
+
+:deep(.projects-swiper .swiper-pagination) {
+  margin-top: 1.5rem;
+}
 .accent-gradient {
   background-image: linear-gradient(to right, v-bind(color), v-bind(thirdColor));
 }

@@ -4,6 +4,9 @@ import time from '@/assets/projects/time_01.png'
 import time2 from '@/assets/projects/time_02.png'
 import portfolio from '@/assets/projects/portfolio_01.png'
 import devlife from '@/assets/projects/devlife_01.png'
+import physics from '@/assets/projects/fisica-em-foco.png'
+import nexus1 from '@/assets/projects/nexus1.png'
+import nexus from '@/assets/projects/nexus.png'
 
 interface Tech {
   name: string
@@ -142,6 +145,84 @@ export const projects: Project[] = [
       },
     ],
     link: 'https://github.com/brendaAndersen/portfolio-2026',
+  },
+  {
+    id: 7,
+    slug: 'fisica-em-foco',
+    title: 'Física em foco',
+    description: 'Plataforma de aprendizagem com exercícios sobre o conteúdo',
+    image: physics,
+    techs: [
+      {
+        name: 'Astro',
+        description:
+          'Framework web JavaScript otimizado para a criação de sites rápidos e focados em conteúdo.',
+      },
+      {
+        name: 'Tailwind',
+        description: 'Estilização utilitária com tema baseado em CSS variables',
+      },
+    ],
+    link: 'https://github.com/brendaAndersen/new_galaxy',
+  },
+  {
+    id: 8,
+    slug: 'nexus',
+    title: 'Nexus',
+    description:
+      'O Nexus centraliza o atendimento da sua equipe. Clientes abrem chamados com anexos e prioridade, agentes assumem, respondem e acompanham cada etapa, e administradores enxergam tudo em um painel simples e responsivo. Notas internas mantêm o contexto da equipe sem expor nada ao cliente.',
+    image: nexus1,
+    images: [nexus],
+    techs: [
+      {
+        name: 'Ruby on Rails 8',
+        description:
+          'Framework principal do projeto: rotas, models, controllers e views, seguindo MVC e convenção sobre configuração.',
+      },
+      {
+        name: 'Ruby',
+        description: 'Linguagem do backend, usada na lógica de negócio, nos seeds e nos testes.',
+      },
+      {
+        name: 'SQLite',
+        description:
+          'Banco de dados relacional do ambiente de desenvolvimento, com migrations e chaves estrangeiras.',
+      },
+      {
+        name: 'Tailwind CSS',
+        description:
+          'Estilização com classes utilitárias, layout responsivo (tabela no desktop, cartões no mobile) e badges de status e prioridade.',
+      },
+      {
+        name: 'Hotwire (Turbo e Stimulus)',
+        description:
+          'Navegação rápida sem recarregar a página e interações leves em JavaScript, como o upload com lista de arquivos.',
+      },
+      {
+        name: 'Active Storage',
+        description: 'Upload e gerenciamento de anexos nos chamados.',
+      },
+      {
+        name: 'Autenticação do Rails',
+        description:
+          'Login com sessões e senhas criptografadas (has_secure_password), com perfis de cliente, agente e administrador.',
+      },
+      {
+        name: 'Minitest e Capybara',
+        description: 'Testes automatizados da aplicação e testes de sistema da interface.',
+      },
+      {
+        name: 'GitHub Actions',
+        description:
+          'Integração contínua que executa lint, testes e verificações de segurança a cada push.',
+      },
+      {
+        name: 'RuboCop, Brakeman e bundler-audit',
+        description:
+          'Padronização de código e análise de vulnerabilidades no código e nas dependências.',
+      },
+    ],
+    link: 'https://github.com/brendaAndersen/nexus',
   },
 ]
 
