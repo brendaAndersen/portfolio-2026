@@ -1,25 +1,30 @@
 export type PostCategory =
-  | 'astrofisica' | 'sistema' | 'telemetria' | 'frontend'
-  | 'tecnologia' | 'cybersecurity' | 'ia'
-  | 'redes' | 'algoritmos' 
+  | 'astrofisica'
+  | 'sistema'
+  | 'telemetria'
+  | 'frontend'
+  | 'tecnologia'
+  | 'cybersecurity'
+  | 'ia'
+  | 'redes'
+  | 'algoritmos'
 
 export type ContentBlock =
   | string
   | { type: 'code'; code: string; lang?: string; title?: string }
   | { type: 'list'; items: string[]; ordered?: boolean }
 
-
 export interface Post {
   id: number
   slug: string
   title: string
   excerpt: string
-  content: string[]
   category: PostCategory
-  readTime: string
+  readTime?: string
   status: string
   tags: string[]
-  content: ContentBlock[] 
+  content: ContentBlock[]
+  date?: string
 }
 
 export const categoryLabels: Record<PostCategory, string> = {
@@ -69,7 +74,7 @@ export const posts: Post[] = [
       'A rotação é feita pelo logrotate, configurado em /etc/logrotate.d/. Sem ela, um serviço verboso pode encher a partição e derrubar o sistema. Já o journal tem limites próprios em /etc/systemd/journald.conf, como SystemMaxUse e MaxRetentionSec.',
       'Em produção, o ideal é não depender de ler arquivos em cada servidor: encaminhe logs para uma stack centralizada (Loki, ELK, Graylog) e crie alertas sobre padrões como picos de 5xx, falhas de autenticação repetidas e OOM kills.',
     ],
-    
+
     category: 'sistema',
     readTime: '9 min',
     status: '200_OK',
@@ -267,13 +272,14 @@ export const posts: Post[] = [
     status: '200_OK',
     tags: ['autenticacao', 'jwt', 'mfa', 'argon2'],
   },
-    // ---------- ASTROFÍSICA + TECH ----------
+  // ---------- ASTROFÍSICA + TECH ----------
   {
     id: 12,
     slug: 'exoplanetas-curvas-de-luz-python',
     title: 'Caçando Exoplanetas: Curvas de Luz com Python',
     excerpt:
       'Como detectar trânsitos planetários em dados públicos do Kepler e do TESS usando Python e algumas dezenas de linhas de código.',
+    readTime: '9 min',
     content: [
       'O método de trânsito é simples na ideia: quando um planeta passa na frente da sua estrela, o brilho observado cai um pouquinho. A profundidade da queda é aproximadamente (Rp/Rs)², a razão entre os raios ao quadrado. Um Júpiter diante de uma estrela como o Sol causa uma queda perto de 1%; um planeta do tamanho da Terra, algo na casa de 0,008%.',
       'Os dados já estão disponíveis de graça. As missões Kepler e TESS publicam suas séries temporais no arquivo MAST, e a biblioteca lightkurve baixa e organiza esses arquivos para você, enquanto o astropy cuida de tempo, unidades e análise de séries temporais.',
@@ -290,6 +296,7 @@ export const posts: Post[] = [
     id: 13,
     slug: 'engenharia-de-dados-observatorios-astronomicos',
     title: 'Do Telescópio ao Pipeline: Engenharia de Dados na Astronomia',
+    readTime: '9 min',
     excerpt:
       'Formatos, ingestão, calibração e alertas em tempo real: como observatórios modernos transformam terabytes de pixels em ciência.',
     content: [
@@ -369,7 +376,7 @@ export const posts: Post[] = [
     content: [
       'Um reverse proxy recebe as requisições dos clientes e as encaminha para um ou mais servidores internos. Colocar o Nginx na frente da aplicação centraliza TLS, compressão, cache e limites, e deixa a aplicação (Node, PHP-FPM, Laravel, etc.) focada na lógica de negócio.',
       'A configuração básica usa um bloco upstream para listar os backends e proxy_pass dentro de location para encaminhar o tráfego. Sem cabeçalhos extras, a aplicação enxergaria sempre o IP do proxy, então configure proxy_set_header Host, X-Real-IP, X-Forwarded-For e X-Forwarded-Proto.',
-      'Para HTTPS, o Let\'s Encrypt com certbot emite e renova certificados automaticamente. Redirecione todo o HTTP para HTTPS, habilite HTTP/2, aceite apenas TLS 1.2 e 1.3 e adicione o cabeçalho HSTS para que navegadores nunca tentem conexões inseguras.',
+      "Para HTTPS, o Let's Encrypt com certbot emite e renova certificados automaticamente. Redirecione todo o HTTP para HTTPS, habilite HTTP/2, aceite apenas TLS 1.2 e 1.3 e adicione o cabeçalho HSTS para que navegadores nunca tentem conexões inseguras.",
       'Para desempenho, ative compressão gzip (ou brotli), sirva arquivos estáticos diretamente pelo Nginx com cabeçalhos de cache longos e use proxy_cache para respostas que podem ser reaproveitadas. Isso alivia muito a aplicação em picos de tráfego.',
       'Para proteção, limit_req_zone e limit_req aplicam rate limiting por IP, útil contra abuso e força bruta em rotas de login. Esconda a versão com server_tokens off e adicione cabeçalhos como X-Content-Type-Options e Content-Security-Policy.',
       'Antes de aplicar qualquer mudança, rode nginx -t para validar a sintaxe e use systemctl reload nginx, que recarrega a configuração sem derrubar conexões ativas. Acompanhe access.log e error.log para detectar problemas cedo.',
@@ -452,7 +459,7 @@ export const posts: Post[] = [
     status: '200_OK',
     tags: ['tailwind', 'css', 'design-tokens', 'boas-praticas', 'frontend'],
   },
-    // ---------- INTELIGÊNCIA ARTIFICIAL ----------
+  // ---------- INTELIGÊNCIA ARTIFICIAL ----------
   {
     id: 22,
     slug: 'o-demonio-de-laplace-determinismo-e-previsao',
@@ -692,18 +699,18 @@ export const posts: Post[] = [
                 return {}; // o enunciado garante que sempre há solução
             }
         };`,
-          },
-          'Simulando com [2, 7, 11, 15] e alvo 9: ...', // mantém como estava
-          'Complexidade: O(n) de tempo e O(n) de espaço, o clássico trade-off de trocar memória por velocidade. Casos de borda para testar:',
-          {
-            type: 'list',
-            items: [
-              'Duplicados: [3, 3] com alvo 6',
-              'Números negativos',
-              'Zeros: [0, 4, 3, 0] com alvo 0',
-            ],
-          },
-          'Se o array já viesse ordenado, dois ponteiros resolveriam em O(n) de tempo e O(1) de espaço (variação Two Sum II).',
+      },
+      'Simulando com [2, 7, 11, 15] e alvo 9: ...', // mantém como estava
+      'Complexidade: O(n) de tempo e O(n) de espaço, o clássico trade-off de trocar memória por velocidade. Casos de borda para testar:',
+      {
+        type: 'list',
+        items: [
+          'Duplicados: [3, 3] com alvo 6',
+          'Números negativos',
+          'Zeros: [0, 4, 3, 0] com alvo 0',
+        ],
+      },
+      'Se o array já viesse ordenado, dois ponteiros resolveriam em O(n) de tempo e O(1) de espaço (variação Two Sum II).',
       'Simulando com [2, 7, 11, 15] e alvo 9: em i = 0, n = 2 e o complemento 7 não está no mapa, então guardamos {2: 0}. Em i = 1, n = 7 e o complemento 2 está no mapa com índice 0, então retornamos [0, 1].',
       'Complexidade: O(n) de tempo e O(n) de espaço, o clássico trade-off de trocar memória por velocidade. Casos de borda para testar: duplicados ([3, 3] com alvo 6), números negativos e zeros ([0, 4, 3, 0] com alvo 0). Se o array já viesse ordenado, dois ponteiros resolveriam em O(n) de tempo e O(1) de espaço (variação Two Sum II).',
     ],
@@ -712,7 +719,6 @@ export const posts: Post[] = [
     readTime: '6 min',
     status: '200_OK',
     tags: ['leetcode', 'hash-map', 'array', 'algoritmos'],
-    
   },
 ]
 export interface PostSource {
@@ -723,55 +729,103 @@ export interface PostSource {
 export const postSources: Record<string, PostSource[]> = {
   'two-sum': [
     { title: 'LeetCode: Two Sum', url: 'https://leetcode.com/problems/two-sum/' },
-    { title: 'Python Docs: Mapping Types (dict)', url: 'https://docs.python.org/3/library/stdtypes.html#mapping-types-dict' },
+    {
+      title: 'Python Docs: Mapping Types (dict)',
+      url: 'https://docs.python.org/3/library/stdtypes.html#mapping-types-dict',
+    },
   ],
   // ---------- ASTROFÍSICA ----------
   'buracos-negros-e-entropia-de-dados': [
-    { title: 'Hawking (1975): Particle creation by black holes', url: 'https://link.springer.com/article/10.1007/BF02345020' },
+    {
+      title: 'Hawking (1975): Particle creation by black holes',
+      url: 'https://link.springer.com/article/10.1007/BF02345020',
+    },
     { title: 'Susskind: The World as a Hologram', url: 'https://arxiv.org/abs/hep-th/9409089' },
-    { title: 'Maldacena: The Large N Limit of Superconformal Field Theories (AdS/CFT)', url: 'https://arxiv.org/abs/hep-th/9711200' },
-    { title: 'Raft: In Search of an Understandable Consensus Algorithm', url: 'https://raft.github.io/raft.pdf' },
-    { title: 'Martin Fowler: Event Sourcing', url: 'https://martinfowler.com/eaaDev/EventSourcing.html' },
+    {
+      title: 'Maldacena: The Large N Limit of Superconformal Field Theories (AdS/CFT)',
+      url: 'https://arxiv.org/abs/hep-th/9711200',
+    },
+    {
+      title: 'Raft: In Search of an Understandable Consensus Algorithm',
+      url: 'https://raft.github.io/raft.pdf',
+    },
+    {
+      title: 'Martin Fowler: Event Sourcing',
+      url: 'https://martinfowler.com/eaaDev/EventSourcing.html',
+    },
   ],
   'exoplanetas-curvas-de-luz-python': [
     { title: 'Lightkurve: documentação', url: 'https://lightkurve.github.io/lightkurve/' },
-    { title: 'Astropy: Box Least Squares (BLS)', url: 'https://docs.astropy.org/en/stable/timeseries/bls.html' },
+    {
+      title: 'Astropy: Box Least Squares (BLS)',
+      url: 'https://docs.astropy.org/en/stable/timeseries/bls.html',
+    },
     { title: 'NASA Exoplanet Archive', url: 'https://exoplanetarchive.ipac.caltech.edu/' },
     { title: 'MAST: Mikulski Archive for Space Telescopes', url: 'https://archive.stsci.edu/' },
   ],
   'engenharia-de-dados-observatorios-astronomicos': [
     { title: 'Padrão FITS (NASA)', url: 'https://fits.gsfc.nasa.gov/fits_standard.html' },
-    { title: 'Astropy: World Coordinate Systems (WCS)', url: 'https://docs.astropy.org/en/stable/wcs/' },
+    {
+      title: 'Astropy: World Coordinate Systems (WCS)',
+      url: 'https://docs.astropy.org/en/stable/wcs/',
+    },
     { title: 'Vera C. Rubin Observatory', url: 'https://rubinobservatory.org/' },
     { title: 'Apache Kafka: documentação', url: 'https://kafka.apache.org/documentation/' },
     { title: 'Apache Parquet', url: 'https://parquet.apache.org/' },
   ],
   'simulacao-n-corpos-barnes-hut': [
-    { title: 'Barnes & Hut (1986): A hierarchical O(N log N) force-calculation algorithm', url: 'https://www.nature.com/articles/324446a0' },
-    { title: 'Greengard & Rokhlin (1987): A fast algorithm for particle simulations', url: 'https://doi.org/10.1016/0021-9991(87)90140-9' },
-    { title: 'Wikipedia: Leapfrog integration', url: 'https://en.wikipedia.org/wiki/Leapfrog_integration' },
+    {
+      title: 'Barnes & Hut (1986): A hierarchical O(N log N) force-calculation algorithm',
+      url: 'https://www.nature.com/articles/324446a0',
+    },
+    {
+      title: 'Greengard & Rokhlin (1987): A fast algorithm for particle simulations',
+      url: 'https://doi.org/10.1016/0021-9991(87)90140-9',
+    },
+    {
+      title: 'Wikipedia: Leapfrog integration',
+      url: 'https://en.wikipedia.org/wiki/Leapfrog_integration',
+    },
   ],
 
   // ---------- SISTEMA ----------
   'kernel-linux-var-log-arquitetura': [
-   { title: 'rsyslog: documentação', url: 'https://docs.rsyslog.com/doc/' },
+    { title: 'rsyslog: documentação', url: 'https://docs.rsyslog.com/doc/' },
   ],
   'bash-scripting-robusto': [
-    { title: 'Google Shell Style Guide', url: 'https://google.github.io/styleguide/shellguide.html' },
+    {
+      title: 'Google Shell Style Guide',
+      url: 'https://google.github.io/styleguide/shellguide.html',
+    },
     { title: 'ShellCheck: wiki', url: 'https://github.com/koalaman/shellcheck/wiki' },
-    { title: 'GNU Bash Reference Manual', url: 'https://www.gnu.org/software/bash/manual/bash.html' },
+    {
+      title: 'GNU Bash Reference Manual',
+      url: 'https://www.gnu.org/software/bash/manual/bash.html',
+    },
   ],
   'observabilidade-logs-metricas-traces': [
-    { title: 'Google SRE Book: Monitoring Distributed Systems', url: 'https://sre.google/sre-book/monitoring-distributed-systems/' },
+    {
+      title: 'Google SRE Book: Monitoring Distributed Systems',
+      url: 'https://sre.google/sre-book/monitoring-distributed-systems/',
+    },
     { title: 'Prometheus: Overview', url: 'https://prometheus.io/docs/introduction/overview/' },
     { title: 'OpenTelemetry: documentação', url: 'https://opentelemetry.io/docs/' },
     { title: 'Grafana Loki: documentação', url: 'https://grafana.com/docs/loki/latest/' },
     { title: 'Brendan Gregg: The USE Method', url: 'https://www.brendangregg.com/usemethod.html' },
   ],
   'nginx-reverse-proxy-e-tls': [
-    { title: 'NGINX: Reverse Proxy (admin guide)', url: 'https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/' },
-    { title: 'NGINX: ngx_http_proxy_module', url: 'https://nginx.org/en/docs/http/ngx_http_proxy_module.html' },
-    { title: 'NGINX: ngx_http_limit_req_module', url: 'https://nginx.org/en/docs/http/ngx_http_limit_req_module.html' },
+    {
+      title: 'NGINX: Reverse Proxy (admin guide)',
+      url: 'https://docs.nginx.com/nginx/admin-guide/web-server/reverse-proxy/',
+    },
+    {
+      title: 'NGINX: ngx_http_proxy_module',
+      url: 'https://nginx.org/en/docs/http/ngx_http_proxy_module.html',
+    },
+    {
+      title: 'NGINX: ngx_http_limit_req_module',
+      url: 'https://nginx.org/en/docs/http/ngx_http_limit_req_module.html',
+    },
     { title: 'Certbot (EFF)', url: 'https://certbot.eff.org/' },
     { title: 'Mozilla SSL Configuration Generator', url: 'https://configurator.tlsref.org/' },
   ],
@@ -779,13 +833,19 @@ export const postSources: Record<string, PostSource[]> = {
   // ---------- FRONTEND ----------
   'islands-architecture-astro-performance': [
     { title: 'Astro: Islands architecture', url: 'https://docs.astro.build/en/concepts/islands/' },
-    { title: 'Jason Miller: Islands Architecture', url: 'https://jasonformat.com/islands-architecture/' },
+    {
+      title: 'Jason Miller: Islands Architecture',
+      url: 'https://jasonformat.com/islands-architecture/',
+    },
     { title: 'web.dev: Interaction to Next Paint (INP)', url: 'https://web.dev/articles/inp' },
   ],
   'acessibilidade-web-na-pratica': [
     { title: 'W3C: WCAG 2.2', url: 'https://www.w3.org/TR/WCAG22/' },
     { title: 'W3C: ARIA Authoring Practices Guide', url: 'https://www.w3.org/WAI/ARIA/apg/' },
-    { title: 'MDN: Accessibility', url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility' },
+    {
+      title: 'MDN: Accessibility',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/Accessibility',
+    },
     { title: 'web.dev: Learn Accessibility', url: 'https://web.dev/learn/accessibility' },
   ],
   'core-web-vitals-performance-frontend': [
@@ -793,10 +853,16 @@ export const postSources: Record<string, PostSource[]> = {
     { title: 'web.dev: Largest Contentful Paint (LCP)', url: 'https://web.dev/articles/lcp' },
     { title: 'web.dev: Cumulative Layout Shift (CLS)', url: 'https://web.dev/articles/cls' },
     { title: 'GitHub: biblioteca web-vitals', url: 'https://github.com/GoogleChrome/web-vitals' },
-    { title: 'Vue Router: Lazy Loading Routes', url: 'https://router.vuejs.org/guide/advanced/lazy-loading.html' },
+    {
+      title: 'Vue Router: Lazy Loading Routes',
+      url: 'https://router.vuejs.org/guide/advanced/lazy-loading.html',
+    },
   ],
   'boas-praticas-componentes-vue-typescript': [
-    { title: 'Vue: TypeScript com Composition API', url: 'https://vuejs.org/guide/typescript/composition-api.html' },
+    {
+      title: 'Vue: TypeScript com Composition API',
+      url: 'https://vuejs.org/guide/typescript/composition-api.html',
+    },
     { title: 'Vue: Props', url: 'https://vuejs.org/guide/components/props.html' },
     { title: 'Vue: Composables', url: 'https://vuejs.org/guide/reusability/composables.html' },
     { title: 'Vue: Style Guide', url: 'https://vuejs.org/style-guide/' },
@@ -804,31 +870,73 @@ export const postSources: Record<string, PostSource[]> = {
   ],
   'tailwind-css-escalavel': [
     { title: 'Tailwind: Theme variables', url: 'https://tailwindcss.com/docs/theme' },
-    { title: 'Tailwind: Detecting classes in source files', url: 'https://tailwindcss.com/docs/detecting-classes-in-source-files' },
-    { title: 'GitHub: prettier-plugin-tailwindcss', url: 'https://github.com/tailwindlabs/prettier-plugin-tailwindcss' },
+    {
+      title: 'Tailwind: Detecting classes in source files',
+      url: 'https://tailwindcss.com/docs/detecting-classes-in-source-files',
+    },
+    {
+      title: 'GitHub: prettier-plugin-tailwindcss',
+      url: 'https://github.com/tailwindlabs/prettier-plugin-tailwindcss',
+    },
   ],
 
   // ---------- TECNOLOGIA ----------
   'docker-containers-do-zero-a-producao': [
     { title: 'Docker: Overview', url: 'https://docs.docker.com/get-started/docker-overview/' },
-    { title: 'Docker: Building best practices', url: 'https://docs.docker.com/build/building/best-practices/' },
-    { title: 'Docker: Multi-stage builds', url: 'https://docs.docker.com/build/building/multi-stage/' },
+    {
+      title: 'Docker: Building best practices',
+      url: 'https://docs.docker.com/build/building/best-practices/',
+    },
+    {
+      title: 'Docker: Multi-stage builds',
+      url: 'https://docs.docker.com/build/building/multi-stage/',
+    },
     { title: 'Docker Compose: documentação', url: 'https://docs.docker.com/compose/' },
   ],
   'kubernetes-orquestracao-na-pratica': [
     { title: 'Kubernetes: Overview', url: 'https://kubernetes.io/docs/concepts/overview/' },
-    { title: 'Kubernetes: Deployments', url: 'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/' },
-    { title: 'Kubernetes: Service', url: 'https://kubernetes.io/docs/concepts/services-networking/service/' },
-    { title: 'Kubernetes: Ingress', url: 'https://kubernetes.io/docs/concepts/services-networking/ingress/' },
-    { title: 'Kubernetes: Secrets', url: 'https://kubernetes.io/docs/concepts/configuration/secret/' },
-    { title: 'Kubernetes: Liveness, readiness e startup probes', url: 'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/' },
+    {
+      title: 'Kubernetes: Deployments',
+      url: 'https://kubernetes.io/docs/concepts/workloads/controllers/deployment/',
+    },
+    {
+      title: 'Kubernetes: Service',
+      url: 'https://kubernetes.io/docs/concepts/services-networking/service/',
+    },
+    {
+      title: 'Kubernetes: Ingress',
+      url: 'https://kubernetes.io/docs/concepts/services-networking/ingress/',
+    },
+    {
+      title: 'Kubernetes: Secrets',
+      url: 'https://kubernetes.io/docs/concepts/configuration/secret/',
+    },
+    {
+      title: 'Kubernetes: Liveness, readiness e startup probes',
+      url: 'https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/',
+    },
   ],
   'aws-fundamentos-para-desenvolvedores': [
-    { title: 'AWS: Infraestrutura global (Regiões e AZs)', url: 'https://aws.amazon.com/about-aws/global-infrastructure/' },
-    { title: 'AWS IAM: Security best practices', url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html' },
-    { title: 'Amazon S3: User Guide', url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html' },
-    { title: 'Amazon VPC: User Guide', url: 'https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html' },
-    { title: 'AWS Well-Architected Framework', url: 'https://aws.amazon.com/architecture/well-architected/' },
+    {
+      title: 'AWS: Infraestrutura global (Regiões e AZs)',
+      url: 'https://aws.amazon.com/about-aws/global-infrastructure/',
+    },
+    {
+      title: 'AWS IAM: Security best practices',
+      url: 'https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html',
+    },
+    {
+      title: 'Amazon S3: User Guide',
+      url: 'https://docs.aws.amazon.com/AmazonS3/latest/userguide/Welcome.html',
+    },
+    {
+      title: 'Amazon VPC: User Guide',
+      url: 'https://docs.aws.amazon.com/vpc/latest/userguide/what-is-amazon-vpc.html',
+    },
+    {
+      title: 'AWS Well-Architected Framework',
+      url: 'https://aws.amazon.com/architecture/well-architected/',
+    },
   ],
   'linux-administracao-essencial': [
     { title: 'chmod(1): man page', url: 'https://man7.org/linux/man-pages/man1/chmod.1.html' },
@@ -836,109 +944,257 @@ export const postSources: Record<string, PostSource[]> = {
     { title: 'sshd_config(5): OpenBSD', url: 'https://man.openbsd.org/sshd_config' },
   ],
   'clean-architecture-na-pratica': [
-    { title: 'Robert C. Martin: The Clean Architecture', url: 'https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html' },
-    { title: 'Alistair Cockburn: Hexagonal Architecture', url: 'https://alistair.cockburn.us/hexagonal-architecture/' },
-    { title: 'Martin Fowler: Repository', url: 'https://martinfowler.com/eaaCatalog/repository.html' },
+    {
+      title: 'Robert C. Martin: The Clean Architecture',
+      url: 'https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html',
+    },
+    {
+      title: 'Alistair Cockburn: Hexagonal Architecture',
+      url: 'https://alistair.cockburn.us/hexagonal-architecture/',
+    },
+    {
+      title: 'Martin Fowler: Repository',
+      url: 'https://martinfowler.com/eaaCatalog/repository.html',
+    },
   ],
 
   // ---------- SEGURANÇA ----------
   'owasp-top-10-vulnerabilidades-web': [
     { title: 'OWASP Top 10', url: 'https://owasp.org/www-project-top-ten/' },
-    { title: 'OWASP Cheat Sheet: SQL Injection Prevention', url: 'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html' },
-    { title: 'OWASP Cheat Sheet: Password Storage', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html' },
-    { title: 'MDN: Content Security Policy (CSP)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP' },
+    {
+      title: 'OWASP Cheat Sheet: SQL Injection Prevention',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html',
+    },
+    {
+      title: 'OWASP Cheat Sheet: Password Storage',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html',
+    },
+    {
+      title: 'MDN: Content Security Policy (CSP)',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP',
+    },
   ],
   'hardening-de-servidores-linux': [
     { title: 'CIS Benchmarks', url: 'https://www.cisecurity.org/cis-benchmarks' },
     { title: 'Lynis: auditoria de segurança', url: 'https://cisofy.com/lynis/' },
-    { title: 'Debian Wiki: UnattendedUpgrades', url: 'https://wiki.debian.org/action/show/PeriodicUpdates?action=show&redirect=UnattendedUpgrades' },
+    {
+      title: 'Debian Wiki: UnattendedUpgrades',
+      url: 'https://wiki.debian.org/action/show/PeriodicUpdates?action=show&redirect=UnattendedUpgrades',
+    },
     { title: 'GitHub: fail2ban', url: 'https://github.com/fail2ban/fail2ban' },
     { title: 'auditd(8): man page', url: 'https://man7.org/linux/man-pages/man8/auditd.8.html' },
   ],
   'autenticacao-segura-senhas-jwt-mfa': [
-    { title: 'RFC 7519: JSON Web Token (JWT)', url: 'https://datatracker.ietf.org/doc/html/rfc7519' },
-    { title: 'RFC 8725: JWT Best Current Practices', url: 'https://datatracker.ietf.org/doc/html/rfc8725' },
-    { title: 'OWASP Cheat Sheet: Authentication', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html' },
-    { title: 'NIST SP 800-63B: Digital Identity Guidelines', url: 'https://pages.nist.gov/800-63-3/sp800-63b.html' },
+    {
+      title: 'RFC 7519: JSON Web Token (JWT)',
+      url: 'https://datatracker.ietf.org/doc/html/rfc7519',
+    },
+    {
+      title: 'RFC 8725: JWT Best Current Practices',
+      url: 'https://datatracker.ietf.org/doc/html/rfc8725',
+    },
+    {
+      title: 'OWASP Cheat Sheet: Authentication',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html',
+    },
+    {
+      title: 'NIST SP 800-63B: Digital Identity Guidelines',
+      url: 'https://pages.nist.gov/800-63-3/sp800-63b.html',
+    },
     { title: 'Have I Been Pwned: API', url: 'https://haveibeenpwned.com/API/v3' },
   ],
 
   // ---------- IA ----------
   'o-demonio-de-laplace-determinismo-e-previsao': [
-    { title: 'Wikipedia: Laplace\'s demon', url: 'https://en.wikipedia.org/wiki/Laplace%27s_demon' },
-    { title: 'Wikipedia: A Philosophical Essay on Probabilities', url: 'https://en.wikipedia.org/wiki/A_Philosophical_Essay_on_Probabilities' },
-    { title: 'Stanford Encyclopedia of Philosophy: Causal Determinism', url: 'https://plato.stanford.edu/entries/determinism-causal/' },
-    { title: 'Stanford Encyclopedia of Philosophy: Chaos', url: 'https://plato.stanford.edu/entries/chaos/' },
+    { title: "Wikipedia: Laplace's demon", url: 'https://en.wikipedia.org/wiki/Laplace%27s_demon' },
+    {
+      title: 'Wikipedia: A Philosophical Essay on Probabilities',
+      url: 'https://en.wikipedia.org/wiki/A_Philosophical_Essay_on_Probabilities',
+    },
+    {
+      title: 'Stanford Encyclopedia of Philosophy: Causal Determinism',
+      url: 'https://plato.stanford.edu/entries/determinism-causal/',
+    },
+    {
+      title: 'Stanford Encyclopedia of Philosophy: Chaos',
+      url: 'https://plato.stanford.edu/entries/chaos/',
+    },
     { title: 'Wolpert: Physical limits of inference', url: 'https://arxiv.org/abs/0708.1362' },
   ],
   'redes-neurais-gradiente-descendente-backpropagation': [
-    { title: 'Rumelhart, Hinton & Williams (1986): Learning representations by back-propagating errors', url: 'https://www.nature.com/articles/323533a0' },
-    { title: 'Goodfellow, Bengio & Courville: Deep Learning', url: 'https://www.deeplearningbook.org/' },
+    {
+      title:
+        'Rumelhart, Hinton & Williams (1986): Learning representations by back-propagating errors',
+      url: 'https://www.nature.com/articles/323533a0',
+    },
+    {
+      title: 'Goodfellow, Bengio & Courville: Deep Learning',
+      url: 'https://www.deeplearningbook.org/',
+    },
     { title: 'Kingma & Ba: Adam', url: 'https://arxiv.org/abs/1412.6980' },
     { title: 'Srivastava et al.: Dropout', url: 'https://jmlr.org/papers/v15/srivastava14a.html' },
-    { title: 'PyTorch: Autograd mechanics', url: 'https://pytorch.org/docs/stable/notes/autograd.html' },
+    {
+      title: 'PyTorch: Autograd mechanics',
+      url: 'https://pytorch.org/docs/stable/notes/autograd.html',
+    },
   ],
   'transformers-atencao-e-llms': [
-    { title: 'Vaswani et al. (2017): Attention Is All You Need', url: 'https://arxiv.org/abs/1706.03762' },
-    { title: 'Sennrich et al.: Neural Machine Translation of Rare Words with Subword Units (BPE)', url: 'https://arxiv.org/abs/1508.07909' },
-    { title: 'Holtzman et al.: The Curious Case of Neural Text Degeneration (top-p)', url: 'https://arxiv.org/abs/1904.09751' },
-    { title: 'Jay Alammar: The Illustrated Transformer', url: 'https://jalammar.github.io/illustrated-transformer/' },
+    {
+      title: 'Vaswani et al. (2017): Attention Is All You Need',
+      url: 'https://arxiv.org/abs/1706.03762',
+    },
+    {
+      title: 'Sennrich et al.: Neural Machine Translation of Rare Words with Subword Units (BPE)',
+      url: 'https://arxiv.org/abs/1508.07909',
+    },
+    {
+      title: 'Holtzman et al.: The Curious Case of Neural Text Degeneration (top-p)',
+      url: 'https://arxiv.org/abs/1904.09751',
+    },
+    {
+      title: 'Jay Alammar: The Illustrated Transformer',
+      url: 'https://jalammar.github.io/illustrated-transformer/',
+    },
   ],
   'embeddings-busca-semantica-e-rag': [
-    { title: 'Lewis et al. (2020): Retrieval-Augmented Generation', url: 'https://arxiv.org/abs/2005.11401' },
+    {
+      title: 'Lewis et al. (2020): Retrieval-Augmented Generation',
+      url: 'https://arxiv.org/abs/2005.11401',
+    },
     { title: 'Reimers & Gurevych: Sentence-BERT', url: 'https://arxiv.org/abs/1908.10084' },
     { title: 'Malkov & Yashunin: HNSW', url: 'https://arxiv.org/abs/1603.09320' },
     { title: 'GitHub: pgvector', url: 'https://github.com/pgvector/pgvector' },
     { title: 'Qdrant: documentação', url: 'https://qdrant.tech/documentation/' },
   ],
   'alucinacoes-vieses-e-uso-responsavel-de-ia': [
-    { title: 'Ji et al.: Survey of Hallucination in Natural Language Generation', url: 'https://arxiv.org/abs/2202.03629' },
-    { title: 'Greshake et al.: Indirect Prompt Injection', url: 'https://arxiv.org/abs/2302.12173' },
-    { title: 'OWASP Top 10 for LLM Applications', url: 'https://owasp.org/www-project-top-10-for-large-language-model-applications/' },
-    { title: 'NIST: AI Risk Management Framework', url: 'https://www.nist.gov/itl/ai-risk-management-framework' },
+    {
+      title: 'Ji et al.: Survey of Hallucination in Natural Language Generation',
+      url: 'https://arxiv.org/abs/2202.03629',
+    },
+    {
+      title: 'Greshake et al.: Indirect Prompt Injection',
+      url: 'https://arxiv.org/abs/2302.12173',
+    },
+    {
+      title: 'OWASP Top 10 for LLM Applications',
+      url: 'https://owasp.org/www-project-top-10-for-large-language-model-applications/',
+    },
+    {
+      title: 'NIST: AI Risk Management Framework',
+      url: 'https://www.nist.gov/itl/ai-risk-management-framework',
+    },
   ],
   // ---------- CYBERSECURITY (colar dentro de `postSources`, antes do `}` final) ----------
   'criptografia-na-pratica': [
-    { title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3', url: 'https://datatracker.ietf.org/doc/html/rfc8446' },
-    { title: 'NIST SP 800-38D: Galois/Counter Mode (GCM) and GMAC', url: 'https://csrc.nist.gov/pubs/sp/800/38/d/final' },
+    {
+      title: 'RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3',
+      url: 'https://datatracker.ietf.org/doc/html/rfc8446',
+    },
+    {
+      title: 'NIST SP 800-38D: Galois/Counter Mode (GCM) and GMAC',
+      url: 'https://csrc.nist.gov/pubs/sp/800/38/d/final',
+    },
     { title: 'libsodium: documentação', url: 'https://doc.libsodium.org/' },
-    { title: 'OWASP: Cryptographic Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html' },
-    { title: 'OWASP: Password Storage Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html' },
+    {
+      title: 'OWASP: Cryptographic Storage Cheat Sheet',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html',
+    },
+    {
+      title: 'OWASP: Password Storage Cheat Sheet',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html',
+    },
   ],
   'pentest-metodologia-e-reconhecimento': [
-    { title: 'Penetration Testing Execution Standard (PTES)', url: 'http://www.pentest-standard.org/index.php/Main_Page' },
-    { title: 'OWASP Web Security Testing Guide', url: 'https://owasp.org/www-project-web-security-testing-guide/' },
+    {
+      title: 'Penetration Testing Execution Standard (PTES)',
+      url: 'http://www.pentest-standard.org/index.php/Main_Page',
+    },
+    {
+      title: 'OWASP Web Security Testing Guide',
+      url: 'https://owasp.org/www-project-web-security-testing-guide/',
+    },
     { title: 'Nmap Reference Guide', url: 'https://nmap.org/book/man.html' },
-    { title: 'FIRST: Common Vulnerability Scoring System (CVSS)', url: 'https://www.first.org/cvss/' },
+    {
+      title: 'FIRST: Common Vulnerability Scoring System (CVSS)',
+      url: 'https://www.first.org/cvss/',
+    },
     { title: 'OWASP Juice Shop', url: 'https://owasp.org/www-project-juice-shop/' },
-    { title: 'Lei nº 12.737/2012 (Planalto)', url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12737.htm' },
+    {
+      title: 'Lei nº 12.737/2012 (Planalto)',
+      url: 'https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12737.htm',
+    },
   ],
   'seguranca-em-containers-e-kubernetes': [
-    { title: 'Kubernetes: Pod Security Standards', url: 'https://kubernetes.io/docs/concepts/security/pod-security-standards/' },
-    { title: 'Kubernetes: Role Based Access Control Good Practices', url: 'https://kubernetes.io/docs/concepts/security/rbac-good-practices/' },
-    { title: 'Kubernetes: Network Policies', url: 'https://kubernetes.io/docs/concepts/services-networking/network-policies/' },
-    { title: 'Kubernetes: Good practices for Kubernetes Secrets', url: 'https://kubernetes.io/docs/concepts/security/secrets-good-practices/' },
-    { title: 'OWASP: Docker Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html' },
+    {
+      title: 'Kubernetes: Pod Security Standards',
+      url: 'https://kubernetes.io/docs/concepts/security/pod-security-standards/',
+    },
+    {
+      title: 'Kubernetes: Role Based Access Control Good Practices',
+      url: 'https://kubernetes.io/docs/concepts/security/rbac-good-practices/',
+    },
+    {
+      title: 'Kubernetes: Network Policies',
+      url: 'https://kubernetes.io/docs/concepts/services-networking/network-policies/',
+    },
+    {
+      title: 'Kubernetes: Good practices for Kubernetes Secrets',
+      url: 'https://kubernetes.io/docs/concepts/security/secrets-good-practices/',
+    },
+    {
+      title: 'OWASP: Docker Security Cheat Sheet',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html',
+    },
     { title: 'Trivy: scanner de vulnerabilidades', url: 'https://github.com/aquasecurity/trivy' },
     { title: 'Sigstore cosign: assinatura de imagens', url: 'https://github.com/sigstore/cosign' },
   ],
   'xss-csrf-e-cors-sem-confusao': [
-    { title: 'OWASP: Cross Site Scripting Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html' },
-    { title: 'OWASP: Cross-Site Request Forgery Prevention Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html' },
-    { title: 'MDN: Cross-Origin Resource Sharing (CORS)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS' },
-    { title: 'MDN: Content Security Policy (CSP)', url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP' },
+    {
+      title: 'OWASP: Cross Site Scripting Prevention Cheat Sheet',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html',
+    },
+    {
+      title: 'OWASP: Cross-Site Request Forgery Prevention Cheat Sheet',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html',
+    },
+    {
+      title: 'MDN: Cross-Origin Resource Sharing (CORS)',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS',
+    },
+    {
+      title: 'MDN: Content Security Policy (CSP)',
+      url: 'https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP',
+    },
     { title: 'Vue.js: Security', url: 'https://vuejs.org/guide/best-practices/security.html' },
     { title: 'DOMPurify', url: 'https://github.com/cure53/DOMPurify' },
   ],
   'resposta-a-incidentes-e-analise-de-logs': [
-    { title: 'NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide', url: 'https://csrc.nist.gov/pubs/sp/800/61/r2/final' },
-    { title: 'NIST SP 800-61 Rev. 3: Incident Response Recommendations and Considerations', url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final' },
+    {
+      title: 'NIST SP 800-61 Rev. 2: Computer Security Incident Handling Guide',
+      url: 'https://csrc.nist.gov/pubs/sp/800/61/r2/final',
+    },
+    {
+      title: 'NIST SP 800-61 Rev. 3: Incident Response Recommendations and Considerations',
+      url: 'https://csrc.nist.gov/pubs/sp/800/61/r3/final',
+    },
   ],
   'seguranca-de-apis-owasp-api-top-10': [
-    { title: 'OWASP API Security Project (Top 10 2023)', url: 'https://owasp.org/www-project-api-security/' },
-    { title: 'OWASP: REST Security Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html' },
-    { title: 'OWASP: Mass Assignment Cheat Sheet', url: 'https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html' },
-    { title: 'RFC 6585: Additional HTTP Status Codes (429 Too Many Requests)', url: 'https://datatracker.ietf.org/doc/html/rfc6585' },
+    {
+      title: 'OWASP API Security Project (Top 10 2023)',
+      url: 'https://owasp.org/www-project-api-security/',
+    },
+    {
+      title: 'OWASP: REST Security Cheat Sheet',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html',
+    },
+    {
+      title: 'OWASP: Mass Assignment Cheat Sheet',
+      url: 'https://cheatsheetseries.owasp.org/cheatsheets/Mass_Assignment_Cheat_Sheet.html',
+    },
+    {
+      title: 'RFC 6585: Additional HTTP Status Codes (429 Too Many Requests)',
+      url: 'https://datatracker.ietf.org/doc/html/rfc6585',
+    },
     { title: 'Laravel: Mass Assignment', url: 'https://laravel.com/docs/eloquent#mass-assignment' },
   ],
 }

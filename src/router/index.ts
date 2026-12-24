@@ -23,30 +23,30 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      component: Earth,
+      component: () => import('@/views/Earth.vue'),
     },
     {
       path: '/projects/:slug',
-      component: ProjectDetail,
+      component: () => import('@/views/ProjectDetail.vue'),
     },
     {
       path: '/skills/:name',
-      component: SkillDetail,
+      component: () => import('@/views/SkillDetail.vue'),
     },
     {
-        path: '/var/log',
-        name: 'var-log',
-        component: VarLog,
-      },
-      {
-        path: '/var/log/:slug',
-        name: 'log-detail',
-        component: LogDetail,
-      },
-      {
-        path: '/:pathMatch(.*)*',
-        component: NotFound,
-      },
+      path: '/var/log',
+      name: 'var-log',
+      component: () => import('@/views/VarLog.vue'),
+    },
+    {
+      path: '/var/log/:slug',
+      name: 'log-detail',
+      component: () => import('@/views/LogDetail.vue'),
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      component: () => import('@/views/NotFound.vue'),
+    },
   ],
 })
 

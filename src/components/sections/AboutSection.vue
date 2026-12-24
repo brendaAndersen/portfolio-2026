@@ -8,12 +8,14 @@
       class="absolute inset-0 w-full h-full object-cover object-center"
     />
 
-   <div class="absolute inset-0 bg-bg-darker/40" />
+    <div class="absolute inset-0 bg-bg-darker/40" />
     <div
       class="relative z-10 container min-h-200 grid grid-cols-1 lg:grid-cols-[1fr_1fr] items-center gap-10 lg:gap-14 py-20"
     >
       <div class="flex flex-col items-center md:items-start gap-5 text-center md:text-left">
-        <p class="-mt-6 md:mt-0 font-mono text-xs sm:text-sm text-purple-light/70 tracking-wider animate-slideRight">
+        <p
+          class="-mt-6 md:mt-0 font-mono text-xs sm:text-sm text-purple-light/70 tracking-wider animate-slideRight"
+        >
           root@portfolio:~$ <span class="text-pink">whoami</span>
         </p>
 
@@ -27,13 +29,18 @@
           Fullstack Developer
         </small>
 
-        <p class="max-w-xl text-justify text-sm sm:text-base leading-relaxed text-slate-300 animate-slideRight">
+        <p
+          class="max-w-xl text-justify text-sm sm:text-base leading-relaxed text-slate-300 animate-slideRight"
+        >
           Construo aplicações completas, do banco de dados à interface, com foco em código limpo,
           performance e boa experiência de uso. Aqui também compartilho o que estudo sobre Linux,
           segurança da informação, inteligência artificial e astrofísica.
         </p>
 
-        <ul class="flex flex-wrap justify-center md:justify-start gap-2 animate-slideRight" aria-label="Tecnologias">
+        <ul
+          class="flex flex-wrap justify-center md:justify-start gap-2 animate-slideRight"
+          aria-label="Tecnologias"
+        >
           <li
             v-for="tech in techs"
             :key="tech"
@@ -81,7 +88,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import ContactModal from './ContactSection.vue'
-
+const techs = ['']
 const modalOpen = ref(false)
 const text = 'Brenda Andersen'
 </script>
